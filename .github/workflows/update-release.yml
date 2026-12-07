@@ -14,33 +14,33 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
-          python3 - << 'EOF'
-          import json, os, urllib.request
-          repo = os.environ["REPO"]
-          req = urllib.request.Request(
-            f"https://api.github.com/repos/{repo}/releases?per_page=1",
-            headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}", "User-Agent": "SyncAction"}
-          )
-          with urllib.request.urlopen(req) as r:
-            arr = json.loads(r.read().decode())
-          if not arr:
-            data = {"empty": True}
-          else:
-            rel = arr[0]
-            tag = rel.get("tag_name") or ""
-            assets = rel.get("assets") or []
-            apk = next((a for a in assets if a.get("name", "").endswith(".apk")), assets[0] if assets else None)
-            data = {
-              "tag_name": tag,
-              "name": rel.get("name") or tag,
-              "apk_name": apk["name"] if apk else f"PrivateSpace_{tag}_arm64.apk",
-              "download_url": apk["browser_download_url"] if apk else f"https://github.com/{repo}/releases",
-              "notes": rel.get("body") or ""
+          node -e '
+          const fs = require("fs");
+          (async () => {
+            const repo = process.env.REPO;
+            const r = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=1`, {
+              headers: { "Authorization": `Bearer ${process.env.GH_TOKEN}`, "User-Agent": "SyncAction" }
+            });
+            const arr = await r.json();
+            let data;
+            if (!Array.isArray(arr) || arr.length === 0) {
+              data = { empty: true };
+            } else {
+              const rel = arr[0];
+              const assets = rel.assets || [];
+              const apk = assets.find(a => (a.name || "").endsWith(".apk")) || assets[0];
+              data = {
+                tag_name: rel.tag_name || "",
+                name: rel.name || rel.tag_name || "",
+                apk_name: apk ? apk.name : "PrivateSpace_arm64.apk",
+                download_url: apk ? apk.browser_download_url : `https://github.com/${repo}/releases`,
+                notes: rel.body || ""
+              };
             }
-          os.makedirs("docs", exist_ok=True)
-          with open("docs/release.json", "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
-          EOF
+            fs.mkdirSync("docs", { recursive: true });
+            fs.writeFileSync("docs/release.json", JSON.stringify(data, null, 2));
+          })();
+          '
       - name: Commit & Push
         run: |
           git config user.name "github-actions"
