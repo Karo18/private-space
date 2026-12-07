@@ -1,0 +1,43 @@
+name: Sync Release JSON
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update docs/release.json
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          NAME: ${{ github.event.release.name }}
+          BODY: ${{ github.event.release.body }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - << 'EOF'
+          import json, os, urllib.request
+          tag = os.environ["TAG"]
+          repo = os.environ["REPO"]
+          ver = tag.lstrip("v")
+          apk_name = f"PrivateSpace_v{ver}_arm64.apk"
+          dl_url = f"https://github.com/{repo}/releases/download/{tag}/{apk_name}"
+          data = {
+            "tag_name": tag,
+            "name": os.environ.get("NAME") or f"Private Space {tag}",
+            "apk_name": apk_name,
+            "download_url": dl_url,
+            "notes": os.environ.get("BODY") or ""
+          }
+          os.makedirs("docs", exist_ok=True)
+          with open("docs/release.json", "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+          EOF
+      - name: Commit & Push
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add docs/release.json
+          git commit -m "Update release.json to ${{ github.event.release.tag_name }}" || exit 0
+          git push
