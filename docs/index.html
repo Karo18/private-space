@@ -216,6 +216,21 @@
           btn.classList.remove('disabled');
         }
       } catch (e) {
+        try {
+          const rj = await fetch('./release.json?t=' + Date.now());
+          if (rj.ok) {
+            const j = await rj.json();
+            document.getElementById('verText').textContent = j.tag_name || 'v3.0.67';
+            document.getElementById('srcText').textContent = 'GitHub Pages CDN';
+            document.getElementById('fileText').textContent = j.apk_name || 'PrivateSpace_arm64.apk';
+            document.getElementById('notesText').textContent = j.notes || '';
+            const btn = document.getElementById('dlBtn');
+            btn.href = j.download_url || `https://github.com/${GITHUB_REPO}/releases`;
+            btn.textContent = '⬇ СКАЧАТЬ APK';
+            btn.classList.remove('disabled');
+            return;
+          }
+        } catch (_) {}
         document.getElementById('verText').textContent = 'Ожидание релиза...';
         document.getElementById('fileText').textContent = 'Сборка ещё не поступила в сеть (' + e.message + ')';
         const btn = document.getElementById('dlBtn');
