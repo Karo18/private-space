@@ -203,7 +203,7 @@
             throw new Error('HTTP ' + r2.status);
           }
         }
-        if (!rel) throw new Error('No releases');
+        if (!rel) throw new Error('Релизов пока нет');
         const apk = (rel.assets || []).find(a => a.name.endsWith('.apk')) || (rel.assets || [])[0];
         document.getElementById('verText').textContent = rel.tag_name || rel.name || 'Latest';
         document.getElementById('srcText').textContent = 'GitHub Releases';
@@ -220,7 +220,8 @@
           const rj = await fetch('./release.json?t=' + Date.now());
           if (rj.ok) {
             const j = await rj.json();
-            document.getElementById('verText').textContent = j.tag_name || 'v3.0.67';
+            if (j.empty) throw new Error('Релизов пока нет');
+            document.getElementById('verText').textContent = j.tag_name || 'Ожидание...';
             document.getElementById('srcText').textContent = 'GitHub Pages CDN';
             document.getElementById('fileText').textContent = j.apk_name || 'PrivateSpace_arm64.apk';
             document.getElementById('notesText').textContent = j.notes || '';
@@ -232,7 +233,8 @@
           }
         } catch (_) {}
         document.getElementById('verText').textContent = 'Ожидание релиза...';
-        document.getElementById('fileText').textContent = 'Сборка ещё не поступила в сеть (' + e.message + ')';
+        document.getElementById('fileText').textContent = 'Сборка ещё не поступила в сеть';
+        document.getElementById('notesText').textContent = 'Опубликуйте релиз в разделе Releases.';
         const btn = document.getElementById('dlBtn');
         btn.href = `https://github.com/${GITHUB_REPO}/releases`;
         btn.textContent = '↗ ОТКРЫТЬ GITHUB RELEASES';
