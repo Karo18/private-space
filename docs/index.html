@@ -190,9 +190,20 @@
 
     async function loadGithubRelease() {
       try {
-        const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`);
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        const rel = await r.json();
+        let r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`);
+        let rel = null;
+        if (r.ok) {
+          rel = await r.json();
+        } else {
+          const r2 = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=1`);
+          if (r2.ok) {
+            const arr = await r2.json();
+            if (Array.isArray(arr) && arr.length > 0) rel = arr[0];
+          } else {
+            throw new Error('HTTP ' + r2.status);
+          }
+        }
+        if (!rel) throw new Error('No releases');
         const apk = (rel.assets || []).find(a => a.name.endsWith('.apk')) || (rel.assets || [])[0];
         document.getElementById('verText').textContent = rel.tag_name || rel.name || 'Latest';
         document.getElementById('srcText').textContent = 'GitHub Releases';
@@ -206,7 +217,11 @@
         }
       } catch (e) {
         document.getElementById('verText').textContent = 'Ожидание релиза...';
-        document.getElementById('fileText').textContent = 'Сборка ещё не поступила в сеть (ожидание публикации релиза...)';
+        document.getElementById('fileText').textContent = 'Сборка ещё не поступила в сеть (' + e.message + ')';
+        const btn = document.getElementById('dlBtn');
+        btn.href = `https://github.com/${GITHUB_REPO}/releases`;
+        btn.textContent = '↗ ОТКРЫТЬ GITHUB RELEASES';
+        btn.classList.remove('disabled');
       }
     }
 
@@ -247,4 +262,4 @@
     loadGithubRelease();
   </script>
 </body>
-  </html>
+</html>
