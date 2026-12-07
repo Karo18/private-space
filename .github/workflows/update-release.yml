@@ -16,8 +16,8 @@ jobs:
           BODY: ${{ github.event.release.body }}
           REPO: ${{ github.repository }}
         run: |
-          python3 - << 'EOF'
-          import json, os, urllib.request
+          python3 - << 'PYEOF'
+          import json, os
           tag = os.environ["TAG"]
           repo = os.environ["REPO"]
           ver = tag.lstrip("v")
@@ -33,7 +33,7 @@ jobs:
           os.makedirs("docs", exist_ok=True)
           with open("docs/release.json", "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
-          EOF
+          PYEOF
       - name: Commit & Push
         run: |
           git config user.name "github-actions"
