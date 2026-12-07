@@ -1,7 +1,7 @@
 name: Sync Release JSON
 on:
   release:
-    types: [published]
+    types: [published, deleted, edited]
 permissions:
   contents: write
 jobs:
@@ -11,33 +11,40 @@ jobs:
       - uses: actions/checkout@v4
       - name: Update docs/release.json
         env:
-          TAG: ${{ github.event.release.tag_name }}
-          NAME: ${{ github.event.release.name }}
-          BODY: ${{ github.event.release.body }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
-          python3 - << 'PYEOF'
-          import json, os
-          tag = os.environ["TAG"]
+          python3 - << 'EOF'
+          import json, os, urllib.request
           repo = os.environ["REPO"]
-          ver = tag.lstrip("v")
-          apk_name = f"PrivateSpace_v{ver}_arm64.apk"
-          dl_url = f"https://github.com/{repo}/releases/download/{tag}/{apk_name}"
-          data = {
-            "tag_name": tag,
-            "name": os.environ.get("NAME") or f"Private Space {tag}",
-            "apk_name": apk_name,
-            "download_url": dl_url,
-            "notes": os.environ.get("BODY") or ""
-          }
+          req = urllib.request.Request(
+            f"https://api.github.com/repos/{repo}/releases?per_page=1",
+            headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}", "User-Agent": "SyncAction"}
+          )
+          with urllib.request.urlopen(req) as r:
+            arr = json.loads(r.read().decode())
+          if not arr:
+            data = {"empty": True}
+          else:
+            rel = arr[0]
+            tag = rel.get("tag_name") or ""
+            assets = rel.get("assets") or []
+            apk = next((a for a in assets if a.get("name", "").endswith(".apk")), assets[0] if assets else None)
+            data = {
+              "tag_name": tag,
+              "name": rel.get("name") or tag,
+              "apk_name": apk["name"] if apk else f"PrivateSpace_{tag}_arm64.apk",
+              "download_url": apk["browser_download_url"] if apk else f"https://github.com/{repo}/releases",
+              "notes": rel.get("body") or ""
+            }
           os.makedirs("docs", exist_ok=True)
           with open("docs/release.json", "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
-          PYEOF
+          EOF
       - name: Commit & Push
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add docs/release.json
-          git commit -m "Update release.json to ${{ github.event.release.tag_name }}" || exit 0
+          git commit -m "Sync release.json" || exit 0
           git push
