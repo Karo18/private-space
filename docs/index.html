@@ -189,6 +189,7 @@
     }, 45);
 
     async function loadGithubRelease() {
+      let apiEmpty = false;
       try {
         let r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`);
         let rel = null;
@@ -198,7 +199,11 @@
           const r2 = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=1`);
           if (r2.ok) {
             const arr = await r2.json();
-            if (Array.isArray(arr) && arr.length > 0) rel = arr[0];
+            if (Array.isArray(arr) && arr.length > 0) {
+              rel = arr[0];
+            } else {
+              apiEmpty = true;
+            }
           } else {
             throw new Error('HTTP ' + r2.status);
           }
@@ -216,22 +221,25 @@
           btn.classList.remove('disabled');
         }
       } catch (e) {
-        try {
-          const rj = await fetch('./release.json?t=' + Date.now());
-          if (rj.ok) {
-            const j = await rj.json();
-            if (j.empty) throw new Error('Релизов пока нет');
-            document.getElementById('verText').textContent = j.tag_name || 'Ожидание...';
-            document.getElementById('srcText').textContent = 'GitHub Pages CDN';
-            document.getElementById('fileText').textContent = j.apk_name || 'PrivateSpace_arm64.apk';
-            document.getElementById('notesText').textContent = j.notes || '';
-            const btn = document.getElementById('dlBtn');
-            btn.href = j.download_url || `https://github.com/${GITHUB_REPO}/releases`;
-            btn.textContent = '⬇ СКАЧАТЬ APK';
-            btn.classList.remove('disabled');
-            return;
-          }
-        } catch (_) {}
+        if (!apiEmpty) {
+          try {
+            const rj = await fetch('./release.json?t=' + Date.now());
+            if (rj.ok) {
+              const j = await rj.json();
+              if (!j.empty) {
+                document.getElementById('verText').textContent = j.tag_name || 'Ожидание...';
+                document.getElementById('srcText').textContent = 'GitHub Pages CDN';
+                document.getElementById('fileText').textContent = j.apk_name || 'PrivateSpace_arm64.apk';
+                document.getElementById('notesText').textContent = j.notes || '';
+                const btn = document.getElementById('dlBtn');
+                btn.href = j.download_url || `https://github.com/${GITHUB_REPO}/releases`;
+                btn.textContent = '⬇ СКАЧАТЬ APK';
+                btn.classList.remove('disabled');
+                return;
+              }
+            }
+          } catch (_) {}
+        }
         document.getElementById('verText').textContent = 'Ожидание релиза...';
         document.getElementById('srcText').textContent = 'GitHub Releases';
         document.getElementById('fileText').textContent = 'Сборка ещё не поступила в сеть';
