@@ -131,7 +131,7 @@
       </div>
       <div class="card">
         <div class="label">ИСТОЧНИК РЕЛИЗА</div>
-        <div class="val" id="srcText" style="color: var(--cyan);">GitHub + Nostr</div>
+        <div class="val" id="srcText" style="color: var(--cyan);">GitHub Releases</div>
       </div>
       <div class="card">
         <div class="label">УЗЛЫ NOSTR В СЕТИ</div>
@@ -233,6 +233,7 @@
           }
         } catch (_) {}
         document.getElementById('verText').textContent = 'Ожидание релиза...';
+        document.getElementById('srcText').textContent = 'GitHub Releases';
         document.getElementById('fileText').textContent = 'Сборка ещё не поступила в сеть';
         document.getElementById('notesText').textContent = 'Опубликуйте релиз в разделе Releases.';
         const btn = document.getElementById('dlBtn');
@@ -251,27 +252,6 @@
           onlineCount++;
           document.getElementById('nostrText').textContent = `${onlineCount}/${RELAYS.length} ONLINE`;
           relayEl.innerHTML += `<div>● ${url} — <span style="color:#00ff66">CONNECTED</span></div>`;
-          ws.send(JSON.stringify(['REQ', 'ps_site_rel', { kinds: [1], '#t': ['ps_site_release'], limit: 3 }]));
-        };
-        ws.onmessage = (ev) => {
-          try {
-            const arr = JSON.parse(ev.data);
-            if (arr[0] === 'EVENT' && arr[2] && typeof arr[2].content === 'string') {
-              const txt = arr[2].content;
-              if (txt.startsWith('PS_RELEASE::')) {
-                const parts = txt.split('::');
-                if (parts.length >= 3) {
-                  document.getElementById('verText').textContent = parts[1];
-                  document.getElementById('srcText').textContent = 'Nostr Live Node';
-                  const btn = document.getElementById('dlBtn');
-                  btn.href = parts[2];
-                  btn.classList.remove('disabled');
-                  document.getElementById('fileText').textContent = `PrivateSpace_${parts[1]}_arm64.apk`;
-                  if (parts[3]) document.getElementById('notesText').textContent = parts[3];
-                }
-              }
-            }
-          } catch (_) {}
         };
       } catch (_) {}
     });
