@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ka">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -44,6 +44,14 @@
       box-shadow: 0 0 28px rgba(0, 255, 102, 0.12);
       margin-bottom: 18px;
     }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
     .badge {
       display: inline-block;
       font-size: 11px;
@@ -52,7 +60,33 @@
       background: rgba(0, 255, 102, 0.1);
       padding: 3px 9px;
       border-radius: 6px;
-      margin-bottom: 10px;
+    }
+    .lang-switch {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .lang-btn {
+      background: rgba(0, 255, 102, 0.08);
+      color: #9ec5ad;
+      border: 1px solid rgba(0, 255, 102, 0.35);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lang-btn:hover {
+      border-color: var(--neon);
+      color: #e6fff0;
+    }
+    .lang-btn.active {
+      background: var(--neon);
+      color: #021208;
+      border-color: var(--neon);
+      box-shadow: 0 0 12px rgba(0, 255, 102, 0.35);
     }
     h1 {
       font-size: clamp(24px, 5vw, 36px);
@@ -61,7 +95,7 @@
       text-shadow: 0 0 14px rgba(0, 255, 102, 0.45);
       margin-bottom: 8px;
     }
-    .sub { color: #9ec5ad; font-size: 13px; line-height: 1.5; }
+    .sub { color: #9ec5ad; font-size: 13px; line-height: 1.55; }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -116,45 +150,166 @@
   <canvas id="matrix"></canvas>
   <div class="wrap">
     <div class="header">
-      <div class="badge">DECENTRALIZED NOSTR MESSENGER // BY #KARO</div>
+      <div class="top-bar">
+        <div class="badge" data-i18n="badge">დეცენტრალიზებული NOSTR მესენჯერი // BY #KARO</div>
+        <div class="lang-switch">
+          <button class="lang-btn active" data-lang="ka" onclick="setSiteLang('ka')">ქართული</button>
+          <button class="lang-btn" data-lang="ru" onclick="setSiteLang('ru')">Русский</button>
+          <button class="lang-btn" data-lang="en" onclick="setSiteLang('en')">English</button>
+        </div>
+      </div>
       <h1>PRIVATE SPACE</h1>
-      <p class="sub">
-        Бессерверный шифрованный мессенджер на базе узлов Nostr: сквозное шифрование (ps2: / ECDH secp256k1 ps3:),
-        потоковые звонки ADPCM 8кГц с JitterBuffer, передача файлов и модульная архитектура.
+      <p class="sub" data-i18n="sub">
+        უსერვერო დაშიფრული მესენჯერი Nostr-ის კვანძებზე: გამჭოლი დაშიფვრა (ps2: / ECDH secp256k1 ps3:),
+        ADPCM 8kHz ნაკადური ზარები JitterBuffer-ით, ფაილების გაგზავნა და მოდულური არქიტექტურა.
       </p>
     </div>
 
     <div class="grid">
       <div class="card">
-        <div class="label">АКТУАЛЬНАЯ ВЕРСИЯ</div>
-        <div class="val" id="verText">Загрузка...</div>
+        <div class="label" data-i18n="lbl_ver">აქტუალური ვერსია</div>
+        <div class="val" id="verText" data-i18n="loading">იტვირთება...</div>
       </div>
       <div class="card">
-        <div class="label">ИСТОЧНИК РЕЛИЗА</div>
-        <div class="val" id="srcText" style="color: var(--cyan);">GitHub Releases</div>
+        <div class="label" data-i18n="lbl_src">რელიზის წყარო</div>
+        <div class="val" id="srcText" style="color: var(--cyan);">GitHub + Nostr</div>
       </div>
       <div class="card">
-        <div class="label">УЗЛЫ NOSTR В СЕТИ</div>
-        <div class="val" id="nostrText">Подключение...</div>
+        <div class="label" data-i18n="lbl_nostr">NOSTR კვანძები ქსელში</div>
+        <div class="val" id="nostrText" data-i18n="connecting">დაკავშირება...</div>
       </div>
     </div>
 
     <div class="dl-box">
-      <div class="label">ОФИЦИАЛЬНАЯ СБОРКА ANDROID (ARM64)</div>
-      <div class="val" id="fileText">Проверка последнего релиза...</div>
-      <a id="dlBtn" class="btn disabled" href="#">⬇ СКАЧАТЬ APK</a>
-      <div class="notes" id="notesText">Ожидание метаданных релиза...</div>
+      <div class="label" data-i18n="lbl_apk">ოფიციალური ANDROID ვერსია (ARM64)</div>
+      <div class="val" id="fileText" data-i18n="checking">ბოლო რელიზის შემოწმება...</div>
+      <a id="dlBtn" class="btn disabled" href="#" data-i18n="btn_dl">⬇ APK-ის გადმოწერა</a>
+      <div class="notes" id="notesText" data-i18n="wait_meta">რელიზის მეტამონაცემების მოლოდინი...</div>
     </div>
 
     <div class="card">
-      <div class="label">ПОДКЛЮЧЁННЫЕ УЗЛЫ (LIVE)</div>
+      <div class="label" data-i18n="lbl_relays">დაკავშირებული კვანძები (LIVE)</div>
       <div id="relayList" style="font-size:12px;color:#93e6b3;line-height:1.6;"></div>
     </div>
 
-    <div class="footer">PRIVATE SPACE // BUILT ON GITHUB PAGES &amp; NOSTR PROTOCOL</div>
+    <div class="footer" data-i18n="footer">PRIVATE SPACE // აგებულია GITHUB PAGES-სა და NOSTR პროტოკოლზე</div>
   </div>
 
   <script>
+    const I18N = {
+      ka: {
+        title: 'PRIVATE SPACE // ოფიციალური კვანძი და რელიზები',
+        badge: 'დეცენტრალიზებული NOSTR მესენჯერი // BY #KARO',
+        sub: 'უსერვერო დაშიფრული მესენჯერი Nostr-ის კვანძებზე: გამჭოლი დაშიფვრა (ps2: / ECDH secp256k1 ps3:), ADPCM 8kHz ნაკადური ზარები JitterBuffer-ით, ფაილების გაგზავნა და მოდულური არქიტექტურა.',
+        lbl_ver: 'აქტუალური ვერსია',
+        lbl_src: 'რელიზის წყარო',
+        lbl_nostr: 'NOSTR კვანძები ქსელში',
+        lbl_apk: 'ოფიციალური ANDROID ვერსია (ARM64)',
+        lbl_relays: 'დაკავშირებული კვანძები (LIVE)',
+        loading: 'იტვირთება...',
+        connecting: 'დაკავშირება...',
+        checking: 'ბოლო რელიზის შემოწმება...',
+        btn_dl: '⬇ APK-ის გადმოწერა',
+        btn_gh: '↗ GITHUB RELEASES-ის გახსნა',
+        wait_meta: 'რელიზის მეტამონაცემების მოლოდინი...',
+        default_notes: 'Private Space-ის აქტუალური სტაბილური ვერსია.',
+        wait_rel: 'რელიზის მოლოდინი...',
+        not_ready: 'ვერსია ჯერ არ შესულა ქსელში',
+        online_sfx: 'ონლაინ',
+        connected: 'დაკავშირებულია',
+        footer: 'PRIVATE SPACE // აგებულია GITHUB PAGES-სა და NOSTR პროტოკოლზე'
+      },
+      ru: {
+        title: 'PRIVATE SPACE // Официальный узел и релизы',
+        badge: 'ДЕЦЕНТРАЛИЗОВАННЫЙ NOSTR МЕССЕНДЖЕР // BY #KARO',
+        sub: 'Бессерверный шифрованный мессенджер на базе узлов Nostr: сквозное шифрование (ps2: / ECDH secp256k1 ps3:), потоковые звонки ADPCM 8кГц с JitterBuffer, передача файлов и модульная архитектура.',
+        lbl_ver: 'АКТУАЛЬНАЯ ВЕРСИЯ',
+        lbl_src: 'ИСТОЧНИК РЕЛИЗА',
+        lbl_nostr: 'УЗЛЫ NOSTR В СЕТИ',
+        lbl_apk: 'ОФИЦИАЛЬНАЯ СБОРКА ANDROID (ARM64)',
+        lbl_relays: 'ПОДКЛЮЧЁННЫЕ УЗЛЫ (LIVE)',
+        loading: 'Загрузка...',
+        connecting: 'Подключение...',
+        checking: 'Проверка последнего релиза...',
+        btn_dl: '⬇ СКАЧАТЬ APK',
+        btn_gh: '↗ ОТКРЫТЬ GITHUB RELEASES',
+        wait_meta: 'Ожидание метаданных релиза...',
+        default_notes: 'Актуальная стабильная сборка Private Space.',
+        wait_rel: 'Ожидание релиза...',
+        not_ready: 'Сборка ещё не поступила в сеть',
+        online_sfx: 'ONLINE',
+        connected: 'CONNECTED',
+        footer: 'PRIVATE SPACE // BUILT ON GITHUB PAGES & NOSTR PROTOCOL'
+      },
+      en: {
+        title: 'PRIVATE SPACE // Official Node & Releases',
+        badge: 'DECENTRALIZED NOSTR MESSENGER // BY #KARO',
+        sub: 'Serverless encrypted messenger powered by Nostr relays: end-to-end encryption (ps2: / ECDH secp256k1 ps3:), 8kHz ADPCM live voice calls with JitterBuffer, file transfers, and modular architecture.',
+        lbl_ver: 'LATEST VERSION',
+        lbl_src: 'RELEASE SOURCE',
+        lbl_nostr: 'NOSTR RELAYS ONLINE',
+        lbl_apk: 'OFFICIAL ANDROID BUILD (ARM64)',
+        lbl_relays: 'CONNECTED RELAYS (LIVE)',
+        loading: 'Loading...',
+        connecting: 'Connecting...',
+        checking: 'Checking latest release...',
+        btn_dl: '⬇ DOWNLOAD APK',
+        btn_gh: '↗ OPEN GITHUB RELEASES',
+        wait_meta: 'Waiting for release metadata...',
+        default_notes: 'Latest stable build of Private Space.',
+        wait_rel: 'Waiting for release...',
+        not_ready: 'Build is not available on the network yet',
+        online_sfx: 'ONLINE',
+        connected: 'CONNECTED',
+        footer: 'PRIVATE SPACE // BUILT ON GITHUB PAGES & NOSTR PROTOCOL'
+      }
+    };
+
+    let currentLang = localStorage.getItem('ps_site_lang_v1');
+    if (!currentLang || !I18N[currentLang]) currentLang = 'ka';
+
+    let releaseLoaded = false;
+    let releaseFailed = false;
+    let lastErrMsg = '';
+    let onlineCount = 0;
+
+    function applyStaticI18n() {
+      const t = I18N[currentLang] || I18N.ka;
+      document.documentElement.lang = currentLang;
+      document.title = t.title;
+      document.querySelectorAll('.lang-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-lang') === currentLang);
+      });
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (!t[k]) return;
+        if (releaseLoaded && (k === 'loading' || k === 'checking' || k === 'wait_meta')) return;
+        if (k === 'connecting' && onlineCount > 0) return;
+        el.textContent = t[k];
+      });
+      if (onlineCount > 0) {
+        document.getElementById('nostrText').textContent = `${onlineCount}/${RELAYS.length} ${t.online_sfx}`;
+      }
+      const btn = document.getElementById('dlBtn');
+      if (releaseFailed) {
+        document.getElementById('verText').textContent = t.wait_rel;
+        document.getElementById('fileText').textContent = `${t.not_ready} (${lastErrMsg})`;
+        btn.textContent = t.btn_gh;
+      } else if (releaseLoaded) {
+        btn.textContent = t.btn_dl;
+      }
+      document.querySelectorAll('.relay-status').forEach(el => {
+        el.textContent = t.connected;
+      });
+    }
+
+    function setSiteLang(lang) {
+      if (!I18N[lang]) return;
+      currentLang = lang;
+      localStorage.setItem('ps_site_lang_v1', lang);
+      applyStaticI18n();
+    }
+
     const GITHUB_REPO = 'Karo18/private-space';
     const RELAYS = [
       'wss://relay.damus.io',
@@ -189,7 +344,7 @@
     }, 45);
 
     async function loadGithubRelease() {
-      let apiEmpty = false;
+      const t = I18N[currentLang] || I18N.ka;
       try {
         let r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`);
         let rel = null;
@@ -199,72 +354,158 @@
           const r2 = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=1`);
           if (r2.ok) {
             const arr = await r2.json();
-            if (Array.isArray(arr) && arr.length > 0) {
-              rel = arr[0];
-            } else {
-              apiEmpty = true;
-            }
+            if (Array.isArray(arr) && arr.length > 0) rel = arr[0];
           } else {
             throw new Error('HTTP ' + r2.status);
           }
         }
-        if (!rel) throw new Error('Релизов пока нет');
+        if (!rel) throw new Error('No releases');
         const apk = (rel.assets || []).find(a => a.name.endsWith('.apk')) || (rel.assets || [])[0];
+        releaseLoaded = true;
+        releaseFailed = false;
         document.getElementById('verText').textContent = rel.tag_name || rel.name || 'Latest';
         document.getElementById('srcText').textContent = 'GitHub Releases';
-        document.getElementById('notesText').textContent = rel.body || 'Актуальная стабильная сборка Private Space.';
+        document.getElementById('notesText').textContent = rel.body || t.default_notes;
         if (apk) {
           const mb = (apk.size / (1024 * 1024)).toFixed(1);
           document.getElementById('fileText').textContent = `${apk.name} (${mb} MB)`;
           const btn = document.getElementById('dlBtn');
           btn.href = apk.browser_download_url;
+          btn.textContent = (I18N[currentLang] || I18N.ka).btn_dl;
           btn.classList.remove('disabled');
         }
       } catch (e) {
-        if (!apiEmpty) {
-          try {
-            const rj = await fetch('./release.json?t=' + Date.now());
-            if (rj.ok) {
-              const j = await rj.json();
-              if (!j.empty) {
-                document.getElementById('verText').textContent = j.tag_name || 'Ожидание...';
-                document.getElementById('srcText').textContent = 'GitHub Pages CDN';
-                document.getElementById('fileText').textContent = j.apk_name || 'PrivateSpace_arm64.apk';
-                document.getElementById('notesText').textContent = j.notes || '';
-                const btn = document.getElementById('dlBtn');
-                btn.href = j.download_url || `https://github.com/${GITHUB_REPO}/releases`;
-                btn.textContent = '⬇ СКАЧАТЬ APK';
-                btn.classList.remove('disabled');
-                return;
-              }
-            }
-          } catch (_) {}
-        }
-        document.getElementById('verText').textContent = 'Ожидание релиза...';
-        document.getElementById('srcText').textContent = 'GitHub Releases';
-        document.getElementById('fileText').textContent = 'Сборка ещё не поступила в сеть';
-        document.getElementById('notesText').textContent = 'Опубликуйте релиз в разделе Releases.';
+        try {
+          const rj = await fetch('./release.json?t=' + Date.now());
+          if (rj.ok) {
+            const j = await rj.json();
+            releaseLoaded = true;
+            releaseFailed = false;
+            document.getElementById('verText').textContent = j.tag_name || 'v3.0.151';
+            document.getElementById('srcText').textContent = 'GitHub Pages CDN';
+            document.getElementById('fileText').textContent = j.apk_name || 'PrivateSpace_arm64.apk';
+            document.getElementById('notesText').textContent = j.notes || t.default_notes;
+            const btn = document.getElementById('dlBtn');
+            btn.href = j.download_url || `https://github.com/${GITHUB_REPO}/releases`;
+            btn.textContent = (I18N[currentLang] || I18N.ka).btn_dl;
+            btn.classList.remove('disabled');
+            return;
+          }
+        } catch (_) {}
+        releaseFailed = true;
+        lastErrMsg = e.message;
+        applyStaticI18n();
         const btn = document.getElementById('dlBtn');
         btn.href = `https://github.com/${GITHUB_REPO}/releases`;
-        btn.textContent = '↗ ОТКРЫТЬ GITHUB RELEASES';
         btn.classList.remove('disabled');
       }
     }
 
-    let onlineCount = 0;
     const relayEl = document.getElementById('relayList');
     RELAYS.forEach(url => {
       try {
         const ws = new WebSocket(url);
         ws.onopen = () => {
           onlineCount++;
-          document.getElementById('nostrText').textContent = `${onlineCount}/${RELAYS.length} ONLINE`;
-          relayEl.innerHTML += `<div>● ${url} — <span style="color:#00ff66">CONNECTED</span></div>`;
+          const t = I18N[currentLang] || I18N.ka;
+          document.getElementById('nostrText').textContent = `${onlineCount}/${RELAYS.length} ${t.online_sfx}`;
+          relayEl.innerHTML += `<div>● ${url} — <span class="relay-status" style="color:#00ff66">${t.connected}</span></div>`;
+          ws.send(JSON.stringify(['REQ', 'ps_site_rel', { kinds: [1], '#t': ['ps_site_release'], limit: 3 }]));
+        };
+        ws.onmessage = (ev) => {
+          try {
+            const arr = JSON.parse(ev.data);
+            if (arr[0] === 'EVENT' && arr[2] && typeof arr[2].content === 'string') {
+              const txt = arr[2].content;
+              if (txt.startsWith('PS_RELEASE::')) {
+                const parts = txt.split('::');
+                if (parts.length >= 3) {
+                  releaseLoaded = true;
+                  releaseFailed = false;
+                  document.getElementById('verText').textContent = parts[1];
+                  document.getElementById('srcText').textContent = 'Nostr Live Node';
+                  const btn = document.getElementById('dlBtn');
+                  btn.href = parts[2];
+                  btn.textContent = (I18N[currentLang] || I18N.ka).btn_dl;
+                  btn.classList.remove('disabled');
+                  document.getElementById('fileText').textContent = `PrivateSpace_${parts[1]}_arm64.apk`;
+                  if (parts[3]) document.getElementById('notesText').textContent = parts[3];
+                }
+              }
+            }
+          } catch (_) {}
         };
       } catch (_) {}
     });
 
+    applyStaticI18n();
     loadGithubRelease();
   </script>
+<!-- ps-download-counter -->
+<div id="ps-dl-stats" style="display:inline-flex;align-items:center;gap:8px;margin:10px 0;padding:8px 14px;border-radius:10px;border:1px solid rgba(0,255,156,0.35);background:rgba(0,255,156,0.08);color:#00ff9c;font-family:monospace;font-size:13px;">
+  <span>⬇ Скачиваний: <strong id="ps-dl-total">...</strong></span>
+  <span id="ps-dl-latest" style="opacity:0.75;font-size:11px;"></span>
+</div>
+<script>
+(function() {
+  const CACHE_KEY = 'ps_gh_dl_cache_v1';
+  const CACHE_TTL_MS = 5 * 60 * 1000;
+  const totalEl = document.getElementById('ps-dl-total');
+  const latestEl = document.getElementById('ps-dl-latest');
+
+  function render(total, latestCount, latestTag) {
+    if (!totalEl) return;
+    totalEl.textContent = Number(total || 0).toLocaleString('ru-RU');
+    if (latestEl && latestTag) {
+      latestEl.textContent = '(' + latestTag + ': ' + Number(latestCount || 0).toLocaleString('ru-RU') + ')';
+    }
+  }
+
+  try {
+    const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    if (cached && (Date.now() - cached.ts) < CACHE_TTL_MS) {
+      render(cached.total, cached.latestCount, cached.latestTag);
+      return;
+    }
+  } catch (_) {}
+
+  fetch('https://api.github.com/repos/Karo18/private-space/releases?per_page=100', {
+    headers: { 'Accept': 'application/vnd.github+json' }
+  })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(releases => {
+      if (!Array.isArray(releases)) return;
+      let total = 0;
+      let latestCount = 0;
+      let latestTag = '';
+      releases.forEach((rel, idx) => {
+        const assets = Array.isArray(rel.assets) ? rel.assets : [];
+        let relSum = 0;
+        assets.forEach(a => {
+          if ((a.name || '').toLowerCase().endsWith('.apk')) {
+            relSum += (a.download_count || 0);
+          }
+        });
+        total += relSum;
+        if (idx === 0) {
+          latestCount = relSum;
+          latestTag = rel.tag_name || '';
+        }
+      });
+      render(total, latestCount, latestTag);
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), total, latestCount, latestTag }));
+      } catch (_) {}
+    })
+    .catch(() => {
+      try {
+        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+        if (cached) render(cached.total, cached.latestCount, cached.latestTag);
+        else if (totalEl) totalEl.textContent = '—';
+      } catch (_) {}
+    });
+})();
+</script>
+
 </body>
 </html>
