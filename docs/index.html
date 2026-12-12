@@ -184,6 +184,66 @@
       <div class="label" data-i18n="lbl_apk">ოფიციალური ANDROID ვერსია (ARM64)</div>
       <div class="val" id="fileText" data-i18n="checking">ბოლო რელიზის შემოწმება...</div>
       <a id="dlBtn" class="btn disabled" href="#" data-i18n="btn_dl">⬇ APK-ის გადმოწერა</a>
+<!-- ps-download-counter -->
+      <div id="ps-dl-stats" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:6px 14px;border-radius:8px;border:1px solid rgba(0,255,156,0.3);background:rgba(0,255,156,0.07);color:#00ff9c;font-family:monospace;font-size:12.5px;">
+        <span>⬇ <span id="ps-dl-lbl">Скачиваний</span>: <strong id="ps-dl-total">...</strong></span>
+        <span id="ps-dl-latest" style="opacity:0.75;font-size:11px;"></span>
+      </div>
+      <script>
+      (function() {
+        const CACHE_KEY = 'ps_gh_dl_cache_v1';
+        const CACHE_TTL_MS = 5 * 60 * 1000;
+        const totalEl = document.getElementById('ps-dl-total');
+        const latestEl = document.getElementById('ps-dl-latest');
+        const lblEl = document.getElementById('ps-dl-lbl');
+        function updateLbl() {
+          if (!lblEl || typeof currentLang === 'undefined') return;
+          lblEl.textContent = currentLang === 'ka' ? 'გადმოწერა' : (currentLang === 'en' ? 'Downloads' : 'Скачиваний');
+        }
+        function render(total, latestCount, latestTag) {
+          updateLbl();
+          if (!totalEl) return;
+          totalEl.textContent = Number(total || 0).toLocaleString('ru-RU');
+          if (latestEl && latestTag) {
+            latestEl.textContent = '(' + latestTag + ': ' + Number(latestCount || 0).toLocaleString('ru-RU') + ')';
+          }
+        }
+        setInterval(updateLbl, 1000);
+        try {
+          const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+          if (cached && (Date.now() - cached.ts) < CACHE_TTL_MS) {
+            render(cached.total, cached.latestCount, cached.latestTag);
+            return;
+          }
+        } catch (_) {}
+        fetch('https://api.github.com/repos/Karo18/private-space/releases?per_page=100', {
+          headers: { 'Accept': 'application/vnd.github+json' }
+        })
+          .then(r => r.ok ? r.json() : Promise.reject(r.status))
+          .then(releases => {
+            if (!Array.isArray(releases)) return;
+            let total = 0, latestCount = 0, latestTag = '';
+            releases.forEach((rel, idx) => {
+              const assets = Array.isArray(rel.assets) ? rel.assets : [];
+              let relSum = 0;
+              assets.forEach(a => {
+                if ((a.name || '').toLowerCase().endsWith('.apk')) relSum += (a.download_count || 0);
+              });
+              total += relSum;
+              if (idx === 0) { latestCount = relSum; latestTag = rel.tag_name || ''; }
+            });
+            render(total, latestCount, latestTag);
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), total, latestCount, latestTag })); } catch (_) {}
+          })
+          .catch(() => {
+            try {
+              const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+              if (cached) render(cached.total, cached.latestCount, cached.latestTag);
+              else if (totalEl) totalEl.textContent = '—';
+            } catch (_) {}
+          });
+      })();
+      </script>
       <div class="notes" id="notesText" data-i18n="wait_meta">რელიზის მეტამონაცემების მოლოდინი...</div>
     </div>
 
@@ -419,7 +479,17 @@
               const txt = arr[2].content;
               if (txt.startsWith('PS_RELEASE::')) {
                 const parts = txt.split('::');
-                if (parts.length >= 3) {
+                const _cmpV = (a, b) => {
+                  const pa = String(a || '').replace(/[^0-9.]/g, '').split('.').map(n => parseInt(n, 10) || 0);
+                  const pb = String(b || '').replace(/[^0-9.]/g, '').split('.').map(n => parseInt(n, 10) || 0);
+                  for (let i = 0; i < 3; i++) {
+                    const da = pa[i] || 0, db = pb[i] || 0;
+                    if (da !== db) return da - db;
+                  }
+                  return 0;
+                };
+                const _curV = (document.getElementById('verText')?.textContent || '').trim();
+                if (parts.length >= 3 && (!releaseLoaded || _cmpV(parts[1], _curV) > 0)) {
                   releaseLoaded = true;
                   releaseFailed = false;
                   document.getElementById('verText').textContent = parts[1];
@@ -441,71 +511,5 @@
     applyStaticI18n();
     loadGithubRelease();
   </script>
-<!-- ps-download-counter -->
-<div id="ps-dl-stats" style="display:inline-flex;align-items:center;gap:8px;margin:10px 0;padding:8px 14px;border-radius:10px;border:1px solid rgba(0,255,156,0.35);background:rgba(0,255,156,0.08);color:#00ff9c;font-family:monospace;font-size:13px;">
-  <span>⬇ Скачиваний: <strong id="ps-dl-total">...</strong></span>
-  <span id="ps-dl-latest" style="opacity:0.75;font-size:11px;"></span>
-</div>
-<script>
-(function() {
-  const CACHE_KEY = 'ps_gh_dl_cache_v1';
-  const CACHE_TTL_MS = 5 * 60 * 1000;
-  const totalEl = document.getElementById('ps-dl-total');
-  const latestEl = document.getElementById('ps-dl-latest');
-
-  function render(total, latestCount, latestTag) {
-    if (!totalEl) return;
-    totalEl.textContent = Number(total || 0).toLocaleString('ru-RU');
-    if (latestEl && latestTag) {
-      latestEl.textContent = '(' + latestTag + ': ' + Number(latestCount || 0).toLocaleString('ru-RU') + ')';
-    }
-  }
-
-  try {
-    const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-    if (cached && (Date.now() - cached.ts) < CACHE_TTL_MS) {
-      render(cached.total, cached.latestCount, cached.latestTag);
-      return;
-    }
-  } catch (_) {}
-
-  fetch('https://api.github.com/repos/Karo18/private-space/releases?per_page=100', {
-    headers: { 'Accept': 'application/vnd.github+json' }
-  })
-    .then(r => r.ok ? r.json() : Promise.reject(r.status))
-    .then(releases => {
-      if (!Array.isArray(releases)) return;
-      let total = 0;
-      let latestCount = 0;
-      let latestTag = '';
-      releases.forEach((rel, idx) => {
-        const assets = Array.isArray(rel.assets) ? rel.assets : [];
-        let relSum = 0;
-        assets.forEach(a => {
-          if ((a.name || '').toLowerCase().endsWith('.apk')) {
-            relSum += (a.download_count || 0);
-          }
-        });
-        total += relSum;
-        if (idx === 0) {
-          latestCount = relSum;
-          latestTag = rel.tag_name || '';
-        }
-      });
-      render(total, latestCount, latestTag);
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), total, latestCount, latestTag }));
-      } catch (_) {}
-    })
-    .catch(() => {
-      try {
-        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-        if (cached) render(cached.total, cached.latestCount, cached.latestTag);
-        else if (totalEl) totalEl.textContent = '—';
-      } catch (_) {}
-    });
-})();
-</script>
-
 </body>
 </html>
